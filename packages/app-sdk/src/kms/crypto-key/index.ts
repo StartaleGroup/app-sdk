@@ -12,6 +12,12 @@ export type P256KeyPair = {
 	publicKey: PublicKey.PublicKey
 }
 
+// Keypairs persisted before ox v1 hold the public key coordinates as bigints
+type LegacyP256KeyPair = {
+	privateKey: CryptoKey
+	publicKey: { prefix: number; x: bigint; y: bigint }
+}
+
 // *****************************************************************
 // Constants
 // *****************************************************************
@@ -43,11 +49,28 @@ export async function getKeypair(): Promise<P256KeyPair | null> {
 	if (!id) {
 		return null
 	}
-	const keypair = await storage.getItem<P256KeyPair>(id)
+	const keypair = await storage.getItem<P256KeyPair | LegacyP256KeyPair>(id)
 	if (!keypair) {
 		return null
 	}
-	return keypair
+	if (!isLegacyKeyPair(keypair)) {
+		return keypair
+	}
+	const { prefix, x, y } = keypair.publicKey
+	return {
+		privateKey: keypair.privateKey,
+		publicKey: {
+			prefix,
+			x: Hex.fromNumber(x, { size: 32 }),
+			y: Hex.fromNumber(y, { size: 32 }),
+		},
+	}
+}
+
+function isLegacyKeyPair(
+	keypair: P256KeyPair | LegacyP256KeyPair,
+): keypair is LegacyP256KeyPair {
+	return typeof keypair.publicKey.x === 'bigint'
 }
 
 async function getOrCreateKeypair(): Promise<P256KeyPair> {
