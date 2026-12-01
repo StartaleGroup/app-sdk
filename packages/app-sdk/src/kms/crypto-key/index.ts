@@ -1,6 +1,9 @@
 import { Hex, PublicKey, Signature, WebAuthnP256, WebCryptoP256 } from 'ox'
 import { LocalAccount, OneOf, hashMessage, hashTypedData } from 'viem'
-import { type WebAuthnAccount } from 'viem/account-abstraction'
+import {
+	type WebAuthnAccount,
+	type WebAuthnSignReturnType,
+} from 'viem/account-abstraction'
 
 import { createStorage } from './storage.js'
 
@@ -80,7 +83,8 @@ async function getAccount(): Promise<WebAuthnAccount> {
 		return {
 			signature: Signature.toHex(signature),
 			raw: {} as unknown as PublicKeyCredential, // type changed in viem
-			webauthn: metadata,
+			// viem types this against ox 0.x, where the indexes getSignPayload always sets are required
+			webauthn: metadata as WebAuthnSignReturnType['webauthn'],
 		}
 	}
 

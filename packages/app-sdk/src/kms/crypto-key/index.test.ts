@@ -121,7 +121,7 @@ describe('crypto-key', () => {
 		assertWebAuthnAccount(account)
 
 		const signature = await account.sign({
-			hash: '0x123',
+			hash: `0x${'12'.repeat(32)}`,
 		})
 
 		expect(signature).toEqual(
