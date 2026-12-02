@@ -19,8 +19,6 @@ const mockStore = store as any
 
 describe('initCCA', () => {
 	let mockClientAnalytics: any
-	let originalDocument: Document
-	let originalWindow: Window & typeof globalThis
 	let mockCrypto: any
 
 	beforeEach(() => {
@@ -36,9 +34,6 @@ describe('initCCA', () => {
 			randomUUID: vi.fn().mockReturnValue('mock-uuid-123'),
 		}
 
-		originalDocument = global.document
-		originalWindow = global.window
-
 		const mockScript = {
 			textContent: '',
 			type: '',
@@ -49,15 +44,15 @@ describe('initCCA', () => {
 			removeChild: vi.fn(),
 		}
 
-		global.document = {
+		vi.stubGlobal('document', {
 			createElement: vi.fn().mockReturnValue(mockScript),
 			head: mockHead,
-		} as any
+		})
 
-		global.window = {
+		vi.stubGlobal('window', {
 			crypto: mockCrypto,
 			ClientAnalytics: undefined,
-		} as any
+		})
 
 		mockStore.config.get.mockReturnValue({})
 		mockStore.config.set.mockImplementation(() => {})
@@ -66,9 +61,7 @@ describe('initCCA', () => {
 	})
 
 	afterEach(() => {
-		global.document = originalDocument
-		global.window = originalWindow
-		delete (global.window as any).ClientAnalytics
+		vi.unstubAllGlobals()
 	})
 
 	describe('loadTelemetryScript', () => {
