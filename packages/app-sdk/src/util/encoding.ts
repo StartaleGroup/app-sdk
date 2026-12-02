@@ -43,7 +43,7 @@ export function convertCredentialToJSON({
 				stringToBytes(webauthn.clientDataJSON),
 			),
 			signature: arrayBufferToBase64Url(
-				asn1EncodeSignature(signatureRaw.r, signatureRaw.s),
+				asn1EncodeSignature(BigInt(signatureRaw.r), BigInt(signatureRaw.s)),
 			),
 		},
 		type: JSON.parse(webauthn.clientDataJSON).type,

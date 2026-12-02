@@ -1,12 +1,21 @@
 import { Hex, PublicKey, Signature, WebAuthnP256, WebCryptoP256 } from 'ox'
 import { LocalAccount, OneOf, hashMessage, hashTypedData } from 'viem'
-import { type WebAuthnAccount } from 'viem/account-abstraction'
+import {
+	type WebAuthnAccount,
+	type WebAuthnSignReturnType,
+} from 'viem/account-abstraction'
 
 import { createStorage } from './storage.js'
 
 export type P256KeyPair = {
 	privateKey: CryptoKey
 	publicKey: PublicKey.PublicKey
+}
+
+// Keypairs persisted before ox v1 hold the public key coordinates as bigints
+type LegacyP256KeyPair = {
+	privateKey: CryptoKey
+	publicKey: { prefix: number; x: bigint; y: bigint }
 }
 
 // *****************************************************************
@@ -40,11 +49,28 @@ export async function getKeypair(): Promise<P256KeyPair | null> {
 	if (!id) {
 		return null
 	}
-	const keypair = await storage.getItem<P256KeyPair>(id)
+	const keypair = await storage.getItem<P256KeyPair | LegacyP256KeyPair>(id)
 	if (!keypair) {
 		return null
 	}
-	return keypair
+	if (!isLegacyKeyPair(keypair)) {
+		return keypair
+	}
+	const { prefix, x, y } = keypair.publicKey
+	return {
+		privateKey: keypair.privateKey,
+		publicKey: {
+			prefix,
+			x: Hex.fromNumber(x, { size: 32 }),
+			y: Hex.fromNumber(y, { size: 32 }),
+		},
+	}
+}
+
+function isLegacyKeyPair(
+	keypair: P256KeyPair | LegacyP256KeyPair,
+): keypair is LegacyP256KeyPair {
+	return typeof keypair.publicKey.x === 'bigint'
 }
 
 async function getOrCreateKeypair(): Promise<P256KeyPair> {
@@ -80,7 +106,8 @@ async function getAccount(): Promise<WebAuthnAccount> {
 		return {
 			signature: Signature.toHex(signature),
 			raw: {} as unknown as PublicKeyCredential, // type changed in viem
-			webauthn: metadata,
+			// viem types this against ox 0.x, where the indexes getSignPayload always sets are required
+			webauthn: metadata as WebAuthnSignReturnType['webauthn'],
 		}
 	}
 

@@ -43,6 +43,23 @@ describe('crypto-key', () => {
 		expect(keypair).toBe(mockKeypair)
 	})
 
+	it('should convert a keypair persisted before ox v1 to hex coordinates', async () => {
+		const mockKeypair = await generateKeyPair()
+		const { prefix, x, y } = mockKeypair.publicKey
+		vi.spyOn(storage, 'getItem').mockResolvedValue({
+			privateKey: mockKeypair.privateKey,
+			publicKey: { prefix, x: BigInt(x), y: BigInt(y) },
+		})
+
+		const keypair = await getKeypair()
+		expect(keypair).toEqual(mockKeypair)
+
+		const { account } = await getCryptoKeyAccount()
+		expect(account?.publicKey).toBe(
+			Hex.slice(PublicKey.toHex(mockKeypair.publicKey), 1),
+		)
+	})
+
 	it('should generate a new keypair if no keypair is found', async () => {
 		vi.spyOn(storage, 'getItem').mockResolvedValue(null)
 		const kp = await getKeypair()
@@ -121,7 +138,7 @@ describe('crypto-key', () => {
 		assertWebAuthnAccount(account)
 
 		const signature = await account.sign({
-			hash: '0x123',
+			hash: `0x${'12'.repeat(32)}`,
 		})
 
 		expect(signature).toEqual(
