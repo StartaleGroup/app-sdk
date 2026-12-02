@@ -2,11 +2,12 @@ import commonjs from '@rollup/plugin-commonjs'
 import json from '@rollup/plugin-json'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import replace from '@rollup/plugin-replace'
-import typescript from '@rollup/plugin-typescript'
 import { terser } from 'rollup-plugin-terser'
 
 export default {
-	input: 'src/browser-entry.ts',
+	// Bundles the tsc + tsc-alias output: @rollup/plugin-typescript needs the
+	// JS compiler API, which TypeScript 7 no longer ships.
+	input: 'dist/browser-entry.js',
 	output: [
 		{
 			file: 'dist/app-sdk.js',
@@ -38,16 +39,6 @@ export default {
 			dedupe: ['viem', 'ox'],
 		}),
 		commonjs(),
-		typescript({
-			tsconfig: './tsconfig.build.json',
-			compilerOptions: {
-				module: 'esnext',
-				moduleResolution: 'bundler',
-				declaration: false,
-				declarationMap: false,
-				emitDeclarationOnly: false,
-			},
-		}),
 	],
 	external: [],
 	onwarn(warning, warn) {
