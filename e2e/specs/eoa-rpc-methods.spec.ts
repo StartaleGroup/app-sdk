@@ -13,7 +13,7 @@ import { rpcMethodCard } from '../page-objects/rpcMethodCard.js'
 /**
  * EOA authentication pathway verification.
  *
- * Full RPC method coverage runs via Google OAuth (google-rpc-methods.spec.ts).
+ * Full RPC method coverage runs via LINE OAuth (line-rpc-methods.spec.ts).
  * This suite only verifies that MetaMask EOA login works and
  * can execute a basic signing operation.
  */
