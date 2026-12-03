@@ -62,9 +62,11 @@ const mockFarcasterProvider =
 describe('createProvider', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
-		mockBaseAccountProvider.mockReturnValue({
-			mockProvider: true,
-		})
+		mockBaseAccountProvider.mockImplementation(
+			class {
+				mockProvider = true
+			},
+		)
 		// Default: getInjectedProvider returns null to test BaseAccountProvider fallback
 		mockGetInjectedProvider.mockReturnValue(null)
 	})
@@ -380,9 +382,17 @@ describe('createProvider', () => {
 		beforeEach(() => {
 			vi.clearAllMocks()
 			originalParent = window.parent
-			mockBaseAccountProvider.mockReturnValue({ mockProvider: true })
+			mockBaseAccountProvider.mockImplementation(
+				class {
+					mockProvider = true
+				},
+			)
 			mockGetInjectedProvider.mockReturnValue(null)
-			mockFarcasterProvider.mockReturnValue({ mockFarcasterProvider: true })
+			mockFarcasterProvider.mockImplementation(
+				class {
+					mockFarcasterProvider = true
+				},
+			)
 		})
 
 		afterEach(() => {

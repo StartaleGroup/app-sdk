@@ -13,12 +13,8 @@ const ETERNITY_TIMESTAMP = 281474976710655 // 2^48 - 1
 describe('createSpendPermissionTypedData', () => {
 	const mockCurrentDate = new Date('2022-01-01T00:00:00.000Z')
 	const mockCurrentTimestamp = 1640995200 // 2022-01-01 00:00:00 UTC in seconds
-	let OriginalDate: DateConstructor
 
 	beforeEach(() => {
-		// Store original Date constructor
-		OriginalDate = global.Date
-
 		// Mock crypto.getRandomValues for consistent testing
 		const mockGetRandomValues = vi.fn((array: Uint8Array) => {
 			// Fill with deterministic values for testing
@@ -35,18 +31,13 @@ describe('createSpendPermissionTypedData', () => {
 			writable: true,
 		})
 
-		// Mock Date constructor to return our mock date when called without arguments
-		vi.spyOn(global, 'Date').mockImplementation(((...args: any[]) => {
-			if (args.length === 0) {
-				return mockCurrentDate
-			}
-			return new OriginalDate(...(args as [string | number | Date]))
-		}) as any)
+		vi.setSystemTime(mockCurrentDate)
 	})
 
 	afterEach(() => {
 		vi.clearAllMocks()
 		vi.restoreAllMocks()
+		vi.useRealTimers()
 	})
 
 	const baseRequest: RequestSpendPermissionType = {
