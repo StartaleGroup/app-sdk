@@ -56,10 +56,12 @@ vi.mock(':util/provider')
 vi.mock(':store/chain-clients/utils')
 vi.mock('./SCWKeyManager')
 vi.mock(':core/communicator/Communicator', () => ({
-	Communicator: vi.fn(() => ({
-		postRequestAndWaitForResponse: vi.fn(),
-		waitForPopupLoaded: vi.fn(),
-	})),
+	Communicator: vi.fn(
+		class {
+			postRequestAndWaitForResponse = vi.fn()
+			waitForPopupLoaded = vi.fn()
+		},
+	),
 }))
 vi.mock(':util/cipher', () => ({
 	decryptContent: vi.fn(),
@@ -156,7 +158,10 @@ describe('Signer', () => {
 
 		mockCallback = vi.fn()
 		mockKeyManager = new SCWKeyManager() as Mocked<SCWKeyManager>
-		;(SCWKeyManager as Mock).mockImplementation(() => mockKeyManager)
+		// biome-ignore lint/complexity/useArrowFunction: arrow functions can't be called with `new`
+		;(SCWKeyManager as Mock).mockImplementation(function () {
+			return mockKeyManager
+		})
 
 		;(importKeyFromHexString as Mock).mockResolvedValue(mockCryptoKey)
 		;(exportKeyToHexString as Mock).mockResolvedValueOnce('0xPublicKey')
