@@ -8,7 +8,7 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "1.58.2",
-		"@tenkeylabs/dappwright": "2.13.17",
+		"@tenkeylabs/dappwright": "2.13.20",
 		"@types/node": "26.6.11",
 		"typescript": "7.0.2"
 	},
